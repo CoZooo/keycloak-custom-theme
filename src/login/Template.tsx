@@ -10,6 +10,8 @@ import { DisplayMessage } from "@/components/overrides/display-message";
 import AuthPageLayout from "@/components/overrides/auth-page-layout";
 import { ThemeProvider } from "next-themes";
 import { RestartLoginAttempt } from "@/components/overrides/restart-login-attempt";
+import { useLocaleOverride } from "@/components/auth/locale-override-context";
+import { requestEmailLoginRestart } from "@/lib/email-login-restart";
 import { TemplateShell, TemplateHeader, TemplateTitle } from "./TemplateComponents";
 
 export default function Template(props: TemplateProps<KcContext, I18n>) {
@@ -32,12 +34,16 @@ export default function Template(props: TemplateProps<KcContext, I18n>) {
   const { kcClsx } = getKcClsx({ doUseDefaultCss, classes });
 
   const { msg, msgStr, currentLanguage, enabledLanguages } = i18n;
+  const localeOverride = useLocaleOverride();
 
-  const { auth, url, client, message, isAppInitiatedAction } = kcContext;
+  const { auth, url, message, isAppInitiatedAction } = kcContext;
+  const clientBaseUrl = (kcContext as { client?: { baseUrl?: string } }).client?.baseUrl;
 
   useEffect(() => {
-    document.title = documentTitle ?? msgStr("loginTitle", kcContext.realm.displayName);
-  }, []);
+    document.title =
+      documentTitle ??
+      msgStr("loginTitle", kcContext.realm.displayName || kcContext.realm.name);
+  }, [documentTitle, msgStr, kcContext.realm.displayName, kcContext.realm.name]);
 
   useSetClassName({
     qualifiedName: "html",
@@ -50,20 +56,28 @@ export default function Template(props: TemplateProps<KcContext, I18n>) {
   });
 
   const { isReadyToRender } = useInitialize({ kcContext, doUseDefaultCss });
+  const onRestartLogin =
+    kcContext.pageId === "email-passwordless-challenge.ftl" ? requestEmailLoginRestart : undefined;
 
-  if (!isReadyToRender) {
+  // Custom pages (doUseDefaultCss=false) render their first frame immediately;
+  // pages relying on Keycloak's default stylesheets keep waiting for them.
+  if (doUseDefaultCss && !isReadyToRender) {
     return null;
   }
 
   return (
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
       <AuthPageLayout
-      // @ts-expect-error - client baseUrl is not defined in on context type
-        clientURL={client.baseUrl}
+        clientURL={clientBaseUrl}
         localeOptions={{
           enabledLanguages,
-          currentLanguage,
-          ariaLabel: msgStr("languages")
+          currentLanguage:
+            localeOverride === null
+              ? currentLanguage
+              : { ...currentLanguage, languageTag: localeOverride.languageTag },
+          ariaLabel: msgStr("languages"),
+          onLocaleSelect:
+            localeOverride === null ? undefined : localeOverride.setLanguageTag
         }}
       >
         <div className={kcClsx("kcLoginClass")}>
@@ -83,6 +97,7 @@ export default function Template(props: TemplateProps<KcContext, I18n>) {
                         attemptedUsername={auth.attemptedUsername}
                         loginRestartFlowUrl={url.loginRestartFlowUrl}
                         restartLoginTooltip={msgStr("restartLoginTooltip")}
+                        onRestart={onRestartLogin}
                       />
                     </div>
                   </div>
@@ -91,6 +106,7 @@ export default function Template(props: TemplateProps<KcContext, I18n>) {
                     attemptedUsername={auth.attemptedUsername}
                     loginRestartFlowUrl={url.loginRestartFlowUrl}
                     restartLoginTooltip={msgStr("restartLoginTooltip")}
+                    onRestart={onRestartLogin}
                   />
                 )}
               </header>
@@ -111,23 +127,6 @@ export default function Template(props: TemplateProps<KcContext, I18n>) {
                   )}
                   {children}
                 </TemplateShell>
-                {auth !== undefined && auth.showTryAnotherWayLink && (
-                  <form id="kc-select-try-another-way-form" action={url.loginAction} method="post">
-                    <div className={kcClsx("kcFormGroupClass")}>
-                      <input type="hidden" name="tryAnotherWay" value="on" />
-                      <a
-                        id="try-another-way"
-                        className="cursor-pointer hover:underline"
-                        onClick={e => {
-                          e.preventDefault();
-                          document.forms["kc-select-try-another-way-form" as never].submit();
-                        }}
-                      >
-                        {msg("doTryAnotherWay")}
-                      </a>
-                    </div>
-                  </form>
-                )}
                 {socialProvidersNode}
                 {displayInfo && (
                   <div id="kc-info" className={kcClsx("kcSignUpClass")}>

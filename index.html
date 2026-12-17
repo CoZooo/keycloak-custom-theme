@@ -4,11 +4,48 @@
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+        <style>
+            /* Render-blocking opt-in required for cross-document view transitions */
+            @view-transition {
+                navigation: auto;
+            }
+            .auth-view-backdrop {
+                view-transition-name: auth-backdrop;
+            }
+            .auth-tabs-surface {
+                view-transition-name: auth-tabs;
+            }
+            .auth-view-tab-indicator {
+                view-transition-name: auth-tab-indicator;
+            }
+            #auth-tab-password {
+                view-transition-name: auth-tab-password;
+            }
+            #auth-tab-email {
+                view-transition-name: auth-tab-email;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                @view-transition {
+                    navigation: none;
+                }
+            }
+        </style>
+        <script>
+            // Pages that are still loading their bundle have no content to
+            // capture yet; skip the transition instead of animating an empty frame.
+            addEventListener("pagereveal", event => {
+                const transition = event.viewTransition;
+                if (transition && !document.querySelector(".auth-view-backdrop")) {
+                    transition.ready.catch(() => {});
+                    transition.finished.catch(() => {});
+                    transition.skipTransition();
+                }
+            });
+        </script>
     </head>
 
     <body>
         <div id="root"></div>
-        <script type="module" src="/src/main.tsx"></script>
+        <script type="module" src="/src/main.tsx" blocking="render"></script>
     </body>
 </html>

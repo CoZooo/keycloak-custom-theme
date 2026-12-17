@@ -348,6 +348,62 @@ export const WithMoreThanTwoSocialProviders: Story = {
     />
   )
 };
+
+export const WithQQAndWeChatProviders: Story = {
+  render: () => (
+    <KcPageStory
+      kcContext={{
+        social: {
+          displayInfo: true,
+          providers: [
+            {
+              loginUrl: "#google",
+              alias: "google",
+              providerId: "google",
+              displayName: "Google",
+              iconClasses: "fa fa-google"
+            },
+            {
+              loginUrl: "#qq",
+              alias: "qq",
+              providerId: "qq",
+              displayName: "QQ",
+              iconClasses: "fa fa-qq"
+            },
+            {
+              loginUrl: "#github",
+              alias: "github",
+              providerId: "github",
+              displayName: "GitHub",
+              iconClasses: "fa fa-github"
+            },
+            {
+              loginUrl: "#wechat",
+              alias: "wechat",
+              providerId: "wechat",
+              displayName: "微信",
+              iconClasses: "fa fa-wechat"
+            },
+            {
+              loginUrl: "#microsoft",
+              alias: "microsoft",
+              providerId: "microsoft",
+              displayName: "Microsoft",
+              iconClasses: "fa fa-windows"
+            },
+            {
+              loginUrl: "#paypal",
+              alias: "paypal",
+              providerId: "paypal",
+              displayName: "PayPal Enterprise Single Sign-On",
+              iconClasses: "fa fa-paypal"
+            }
+          ]
+        }
+      }}
+    />
+  )
+};
 export const WithSocialProvidersAndWithoutRememberMe: Story = {
   render: args => (
     <KcPageStory
@@ -386,6 +442,71 @@ export const WithAuthPassKey: Story = {
           loginAction: "/mock-login-action"
         },
         enableWebAuthnConditionalUI: true
+      }}
+    />
+  )
+};
+
+export const WithAuthenticationSwitcher: Story = {
+  render: () => (
+    <KcPageStory
+      kcContext={{
+        auth: {
+          authenticationSelections: [
+            {
+              authExecId: "execution-password",
+              displayName: "auth-username-password-form-display-name",
+              helpText: "auth-username-password-form-help-text",
+              authenticationExecution: {
+                id: "execution-password",
+                authenticator: "auth-username-password-form"
+              }
+            },
+            {
+              authExecId: "execution-email-passwordless",
+              displayName: "email-passwordless-authenticator-display-name",
+              helpText: "email-passwordless-authenticator-help-text",
+              authenticationExecution: {
+                id: "execution-email-passwordless",
+                authenticator: "email-passwordless-authenticator"
+              }
+            },
+            {
+              authExecId: "execution-passkey",
+              displayName: "webauthn-authenticator-passwordless-display-name",
+              helpText: "webauthn-authenticator-passwordless-help-text",
+              authenticationExecution: {
+                id: "execution-passkey",
+                authenticator: "webauthn-authenticator-passwordless"
+              }
+            }
+          ]
+        },
+        social: {
+          providers: [
+            {
+              alias: "google",
+              displayName: "Google",
+              loginUrl: "#",
+              providerId: "google",
+              iconClasses: "fa fa-google"
+            },
+            {
+              alias: "github",
+              displayName: "GitHub",
+              loginUrl: "#",
+              providerId: "github",
+              iconClasses: "fa fa-github"
+            },
+            {
+              alias: "microsoft",
+              displayName: "Microsoft",
+              loginUrl: "#",
+              providerId: "microsoft",
+              iconClasses: "fa fa-microsoft"
+            }
+          ]
+        }
       }}
     />
   )

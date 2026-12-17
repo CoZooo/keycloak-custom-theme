@@ -8,3 +8,98 @@
 span[data-kc-msg="locale"] {
   display: none !important;
 }
+
+/* Login pages fit the viewport exactly; no page scrollbars. */
+html.auth-viewport,
+body.auth-viewport {
+  height: 100%;
+  overflow: hidden !important;
+}
+
+.auth-view-root {
+  scrollbar-width: none;
+}
+
+.auth-view-root::-webkit-scrollbar {
+  display: none;
+}
+
+/* Real execution switches still round-trip through Keycloak. Across those
+   same-origin navigations the backdrop stays put while the card content
+   cross-fades and the tab highlight glides to its new position. */
+@view-transition {
+  navigation: auto;
+}
+
+.auth-view-backdrop {
+  view-transition-name: auth-backdrop;
+}
+
+.auth-tabs-surface {
+  view-transition-name: auth-tabs;
+}
+
+.auth-view-tab-indicator {
+  view-transition-name: auth-tab-indicator;
+}
+
+#auth-tab-password {
+  view-transition-name: auth-tab-password;
+}
+
+#auth-tab-email {
+  view-transition-name: auth-tab-email;
+}
+
+::view-transition-group(auth-tabs),
+::view-transition-group(auth-tab-password),
+::view-transition-group(auth-tab-email),
+::view-transition-group(auth-tab-indicator) {
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Keep the moving highlight beneath the tab labels while they cross-fade. */
+::view-transition-group(auth-tab-indicator) {
+  z-index: 1;
+}
+
+::view-transition-group(auth-tab-password),
+::view-transition-group(auth-tab-email) {
+  z-index: 2;
+}
+
+/* The backdrop is identical on both pages; keep it perfectly still. */
+::view-transition-group(auth-backdrop),
+::view-transition-old(auth-backdrop),
+::view-transition-new(auth-backdrop) {
+  animation: none;
+}
+
+::view-transition-old(root) {
+  animation: auth-view-out 160ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(root) {
+  animation: auth-view-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes auth-view-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes auth-view-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}

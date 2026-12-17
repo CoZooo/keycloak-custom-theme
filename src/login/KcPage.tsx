@@ -15,7 +15,7 @@ const UserProfileFormFields = lazy(
 const CustomUserProfileFormFields = lazy(() => import("./UserProfileFormFields"));
 
 const doMakeUserConfirmPassword = true;
-const Login = lazy(() => import("./pages/Login"));
+import Login from "./pages/Login";
 const LoginResetPassword = lazy(() => import("./pages/LoginResetPassword"));
 const LoginVerifyEmail = lazy(() => import("./pages/LoginVerifyEmail"));
 const LoginUsername = lazy(() => import("./pages/LoginUsername"));
@@ -53,6 +53,10 @@ const SelectOrganization = lazy(() => import("./pages/SelectOrganization"));
 const Error = lazy(() => import("./pages/Error"));
 const Info = lazy(() => import("./pages/Info"));
 const Terms = lazy(() => import("./pages/Terms"));
+import EmailPasswordlessEmail from "./pages/EmailPasswordlessEmail";
+import EmailPasswordlessChallenge from "./pages/EmailPasswordlessChallenge";
+import EmailPasswordlessConfirm from "./pages/EmailPasswordlessConfirm";
+import EmailPasswordlessResult from "./pages/EmailPasswordlessResult";
 
 export default function KcPage(props: { kcContext: KcContext }) {
   const { kcContext } = props;
@@ -371,6 +375,38 @@ export default function KcPage(props: { kcContext: KcContext }) {
           case "terms.ftl":
             return (
               <Terms
+                {...{ kcContext, i18n, classes }}
+                Template={LoginTemplate}
+                doUseDefaultCss={false}
+              />
+            );
+          case "email-passwordless-email.ftl":
+            return (
+              <EmailPasswordlessEmail
+                {...{ kcContext, i18n, classes }}
+                Template={LoginTemplate}
+                doUseDefaultCss={false}
+              />
+            );
+          case "email-passwordless-challenge.ftl":
+            return (
+              <EmailPasswordlessChallenge
+                {...{ kcContext, i18n, classes }}
+                Template={LoginTemplate}
+                doUseDefaultCss={false}
+              />
+            );
+          case "email-passwordless-confirm.ftl":
+            return (
+              <EmailPasswordlessConfirm
+                {...{ kcContext, i18n, classes }}
+                Template={LoginTemplate}
+                doUseDefaultCss={false}
+              />
+            );
+          case "email-passwordless-result.ftl":
+            return (
+              <EmailPasswordlessResult
                 {...{ kcContext, i18n, classes }}
                 Template={LoginTemplate}
                 doUseDefaultCss={false}

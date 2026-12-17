@@ -6,7 +6,10 @@ import type { KcContext } from "@/login/KcContext";
 import type { I18n } from "@/login/i18n";
 import { Button, Input, Checkbox, Field, FieldLabel, FieldSeparator } from "@/components/ui";
 import { TemplateContent, TemplateFooter } from "@/login/TemplateComponents";
-import { SocialProviderButton } from "@/components/overrides/social-provider-button";
+import {
+  SocialProviderButton,
+  SocialProviderButtonGroup,
+} from "@/components/overrides/social-provider-button";
 import { cn } from "@/lib/utils";
 
 export default function LoginUsername(props: PageProps<Extract<KcContext, { pageId: "login-username.ftl" }>, I18n>) {
@@ -136,7 +139,9 @@ export default function LoginUsername(props: PageProps<Extract<KcContext, { page
           </TemplateContent>
           <TemplateFooter className="flex-col gap-2 space-y-6">
             {social?.providers && social.providers.length > 0 && (
-              <div className={cn("w-full grid gap-3 grid-cols-1", social.providers.length > 1 && "md:grid-cols-2")}>
+              <SocialProviderButtonGroup
+                className={cn("w-full grid gap-3 grid-cols-1", social.providers.length > 1 && "md:grid-cols-2")}
+              >
                 {social.providers.map((p) => (
                   <SocialProviderButton
                     key={p.alias}
@@ -146,7 +151,7 @@ export default function LoginUsername(props: PageProps<Extract<KcContext, { page
                     id={`social-${p.alias}`}
                   />
                 ))}
-              </div>
+              </SocialProviderButtonGroup>
             )}
             {realm.registrationAllowed && !registrationDisabled && (
               <div id="kc-registration" className="text-center text-sm">

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Fingerprint } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Fingerprint, Loader2 } from "lucide-react";
 import { kcSanitize } from "keycloakify/lib/kcSanitize";
 import type { PageProps } from "keycloakify/login/pages/PageProps";
 import { useScript } from "keycloakify/login/pages/Login.useScript";
@@ -8,13 +8,34 @@ import { Button, Input, Checkbox, Field, FieldLabel, FieldSeparator } from "@/co
 import { TemplateContent, TemplateFooter } from "@/login/TemplateComponents";
 import type { KcContext } from "@/login/KcContext";
 import type { I18n } from "@/login/i18n";
-import { SocialProviderButton } from "@/components/overrides/social-provider-button";
+import {
+  SocialProviderButton,
+  SocialProviderButtonGroup,
+} from "@/components/overrides/social-provider-button";
 import { cn } from "@/lib/utils";
+import { AuthenticationTabs } from "@/components/auth/authentication-tabs";
+import { PasskeyButton } from "@/components/auth/auth-alternatives";
+import {
+    findAuthenticationSelection,
+    getAuthenticationExecutionId
+} from "@/lib/authentication-selections";
+import {
+    consumeEmailLoginRestartRequest,
+    hasEmailLoginRestartRequest
+} from "@/lib/email-login-restart";
 
 export default function Login(props: PageProps<Extract<KcContext, { pageId: "login.ftl" }>, I18n>) {
   const { kcContext, i18n, doUseDefaultCss, Template, classes } = props;
   const { social, realm, url, usernameHidden, login, auth, registrationDisabled, messagesPerField, enableWebAuthnConditionalUI, authenticators } = kcContext;
   const [isLoginButtonDisabled, setIsLoginButtonDisabled] = useState(false);
+  const [emailSwitchExecutionId] = useState(() => {
+    if (!hasEmailLoginRestartRequest()) {
+      return undefined;
+    }
+    return getAuthenticationExecutionId(
+      findAuthenticationSelection(auth?.authenticationSelections, "email")
+    );
+  });
   const { msg, msgStr } = i18n;
 
   const webAuthnButtonId = "authenticateWebAuthnButton";
@@ -24,6 +45,42 @@ export default function Login(props: PageProps<Extract<KcContext, { pageId: "log
     kcContext,
     i18n
   });
+
+  useEffect(() => {
+    if (!emailSwitchExecutionId) {
+      consumeEmailLoginRestartRequest();
+      return;
+    }
+    if (!consumeEmailLoginRestartRequest()) {
+      return;
+    }
+    const existingForm = document.getElementById("auth-tab-form-email") as HTMLFormElement | null;
+    const form = existingForm ?? document.createElement("form");
+    if (!existingForm) {
+      form.method = "post";
+      form.action = url.loginAction;
+      form.style.display = "none";
+      const input = document.createElement("input");
+      input.type = "hidden";
+      input.name = "authenticationExecution";
+      input.value = emailSwitchExecutionId;
+      form.appendChild(input);
+      document.body.appendChild(form);
+    }
+    if (typeof form.requestSubmit === "function") {
+      form.requestSubmit();
+    } else {
+      form.submit();
+    }
+  }, [emailSwitchExecutionId, url.loginAction]);
+
+  if (emailSwitchExecutionId) {
+    return (
+      <div className="auth-view-root flex min-h-svh items-center justify-center bg-card">
+        <Loader2 className="size-5 animate-spin text-muted-foreground" aria-hidden="true" />
+      </div>
+    );
+  }
 
   return (
     <Template
@@ -35,6 +92,12 @@ export default function Login(props: PageProps<Extract<KcContext, { pageId: "log
       {realm.password && (
         <>
           <TemplateContent className="space-y-6">
+            <AuthenticationTabs
+              current="password"
+              loginAction={url.loginAction}
+              auth={auth}
+              msgStr={msgStr}
+            />
             <form
               id="kc-form-login"
               className="flex flex-col gap-4"
@@ -146,6 +209,10 @@ export default function Login(props: PageProps<Extract<KcContext, { pageId: "log
               </>
             )}
 
+            {!enableWebAuthnConditionalUI && (
+              <PasskeyButton loginAction={url.loginAction} auth={auth} msgStr={msgStr} />
+            )}
+
             {/* Social providers separator */}
             {social?.providers && social.providers.length > 0 && (
               <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
@@ -156,7 +223,9 @@ export default function Login(props: PageProps<Extract<KcContext, { pageId: "log
           <TemplateFooter className="flex-col gap-2 space-y-6">
             <div id="kc-social-providers" className="w-full">
               {social?.providers && social.providers.length > 0 && (
-                <div className={cn("grid gap-3 grid-cols-1", social.providers.length > 1 && "md:grid-cols-2")}>
+                <SocialProviderButtonGroup
+                  className={cn("grid gap-3 grid-cols-1", social.providers.length > 1 && "md:grid-cols-2")}
+                >
                   {social.providers.map((p) => (
                     <SocialProviderButton
                       key={p.alias}
@@ -166,7 +235,7 @@ export default function Login(props: PageProps<Extract<KcContext, { pageId: "log
                       id={`social-${p.alias}`}
                     />
                   ))}
-                </div>
+                </SocialProviderButtonGroup>
               )}
             </div>
             {realm.registrationAllowed && !registrationDisabled && (

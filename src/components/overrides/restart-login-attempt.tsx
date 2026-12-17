@@ -13,12 +13,14 @@ interface RestartLoginAttemptProps {
   restartLoginTooltip: string;
   attemptedUsername?: string;
   loginRestartFlowUrl: string;
+  onRestart?: () => void;
 }
 
 export const RestartLoginAttempt: React.FC<RestartLoginAttemptProps> = ({
   restartLoginTooltip,
   attemptedUsername,
-  loginRestartFlowUrl
+  loginRestartFlowUrl,
+  onRestart
 }) => (
   <div className="flex items-center justify-between gap-4 py-2 px-4 rounded-lg bg-muted/50">
     <div className="flex items-center gap-2">
@@ -39,7 +41,7 @@ export const RestartLoginAttempt: React.FC<RestartLoginAttemptProps> = ({
             className="size-8 p-0 rounded-full hover:bg-muted-foreground/10"
             asChild
           >
-            <a href={loginRestartFlowUrl} aria-label={restartLoginTooltip}>
+            <a href={loginRestartFlowUrl} aria-label={restartLoginTooltip} onClick={onRestart}>
               <Redo2 className="size-4 text-muted-foreground" />
             </a>
           </Button>

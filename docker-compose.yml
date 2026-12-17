@@ -17,7 +17,7 @@ services:
       retries: 5
 
   keycloak:
-    image: cloakwise-io/keycloak-custom-theme:latest
+    image: keycloak-custom-theme:latest
     build:
       context: .
     container_name: keycloak

@@ -11,7 +11,13 @@ const kcContextExtension: KcContextExtension = {
         ...kcEnvDefaults
     }
 };
-const kcContextExtensionPerPage: KcContextExtensionPerPage = {};
+const kcContextExtensionPerPage: KcContextExtensionPerPage = {
+    "login.ftl": {},
+    "email-passwordless-email.ftl": {},
+    "email-passwordless-challenge.ftl": {},
+    "email-passwordless-confirm.ftl": {},
+    "email-passwordless-result.ftl": {}
+};
 
 export const { getKcContextMock } = createGetKcContextMock({
     kcContextExtension,
